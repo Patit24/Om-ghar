@@ -1,0 +1,142 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // This security rules file assumes the following data structures:
+    //
+    // Collection: portfolio
+    // Document ID: auto-generated
+    // Fields:
+    //   - title: string (required, 1..200 chars) - project title
+    //   - category: string (required, 1..100 chars) - e.g. 'Residential', 'Commercial'
+    //   - imageSrc: string (required, 1..2000 chars) - image URL or asset path
+    //   - description: string (optional, 0..2000 chars) - project scope summary
+    //   - createdAt: number | timestamp (optional, > 0 if number, immutable on update) - creation time
+    //
+    // Collection: reviews
+    // Document ID: auto-generated
+    // Fields:
+    //   - name: string (required, 1..150 chars) - reviewer display name
+    //   - type: string (required, 'text' | 'video') - testimonial type
+    //   - location: string (optional, 0..200 chars) - city/neighborhood
+    //   - projectType: string (optional, 0..200 chars) - project scope label
+    //   - rating: number (optional, 1..5) - star rating
+    //   - quote: string (optional, 0..3000 chars) - written review text
+    //   - videoUrl: string (optional, 0..2000 chars) - video/YouTube URL
+    //   - createdAt: number | timestamp (optional, > 0 if number, immutable on update) - creation time
+    //
+    // ===============================================================
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function uidUnchanged() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == request.auth.uid;
+    }
+
+    function uidNotModified() {
+      return !('uid' in request.resource.data) ||
+        request.resource.data.uid == resource.data.uid;
+    }
+
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
+    }
+
+    function validStringLength(field, minLen, maxLen) {
+      return request.resource.data[field] is string &&
+        request.resource.data[field].size() >= minLen &&
+        request.resource.data[field].size() <= maxLen;
+    }
+
+    function isValidOptionalString(field, minLen, maxLen) {
+      return !(field in request.resource.data) ||
+        (request.resource.data[field] is string &&
+         request.resource.data[field].size() >= minLen &&
+         request.resource.data[field].size() <= maxLen);
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isValidCreatedAt(data) {
+      return !('createdAt' in data) ||
+        (data.createdAt is number && data.createdAt > 0) ||
+        data.createdAt is timestamp;
+    }
+
+    // ===============================================================
+    // Domain Validators
+    // ===============================================================
+
+    function isValidPortfolioItem(data) {
+      return hasRequiredFields(['title', 'category', 'imageSrc']) &&
+        hasOnlyAllowedFields(['title', 'category', 'description', 'imageSrc', 'createdAt']) &&
+        validStringLength('title', 1, 200) &&
+        validStringLength('category', 1, 100) &&
+        validStringLength('imageSrc', 1, 2000) &&
+        isValidOptionalString('description', 0, 2000) &&
+        isValidCreatedAt(data);
+    }
+
+    function isValidReview(data) {
+      return hasRequiredFields(['name', 'type']) &&
+        hasOnlyAllowedFields(['type', 'name', 'location', 'projectType', 'rating', 'quote', 'videoUrl', 'createdAt']) &&
+        validStringLength('name', 1, 150) &&
+        data.type is string &&
+        data.type in ['text', 'video'] &&
+        isValidOptionalString('location', 0, 200) &&
+        isValidOptionalString('projectType', 0, 200) &&
+        (!('rating' in data) || (data.rating is number && data.rating >= 1 && data.rating <= 5)) &&
+        isValidOptionalString('quote', 0, 3000) &&
+        isValidOptionalString('videoUrl', 0, 2000) &&
+        isValidCreatedAt(data);
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /portfolio/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidPortfolioItem(request.resource.data);
+      allow update: if isAuthenticated() &&
+        isValidPortfolioItem(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    match /reviews/{docId} {
+      allow read: if true;
+      allow create: if isAuthenticated() && isValidReview(request.resource.data);
+      allow update: if isAuthenticated() &&
+        isValidReview(request.resource.data) &&
+        areImmutableFieldsUnchanged(['createdAt']);
+      allow delete: if isAuthenticated();
+    }
+
+    // Default deny all other paths
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
