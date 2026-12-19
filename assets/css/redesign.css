@@ -232,6 +232,8 @@ button {
 
 /* Neomorphic + Glassmorphic Tactile Buttons */
 .btn-primary {
+  position: relative;
+  overflow: hidden;
   display: inline-flex;
   align-items: center;
   gap: 14px;
@@ -246,6 +248,23 @@ button {
   white-space: nowrap;
   box-shadow: -4px -4px 12px rgba(255, 255, 255, 0.8), 6px 8px 18px rgba(27, 82, 90, 0.35);
   transition: filter 180ms var(--ease-out), transform 160ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transform: skewX(-22deg);
+  transition: left 550ms var(--ease-out);
+  pointer-events: none;
+}
+
+.btn-primary:hover::after {
+  left: 140%;
 }
 
 .btn-primary:hover {
@@ -1193,6 +1212,13 @@ button {
   box-shadow: var(--neo-inset-sm);
   padding: 5px 12px;
   border-radius: var(--radius-pill);
+  transition: background-color 240ms var(--ease-out), color 240ms var(--ease-out), box-shadow 240ms var(--ease-out);
+}
+
+.process-step.is-active .process-num {
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: var(--neo-raised-sm);
 }
 
 .process-step h3 {

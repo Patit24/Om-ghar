@@ -579,13 +579,46 @@
     });
 
     gsap.from('.room3d-wrapper', {
-      y: 24,
-      scale: 0.96,
+      y: 28,
+      scale: 0.95,
       opacity: 0,
-      duration: 0.85,
+      duration: 0.9,
       delay: 0.15,
       ease: 'power3.out',
       clearProps: 'transform,opacity'
+    });
+
+    // Subtle continuous ambient motion in Hero
+    gsap.to('.hero-ambient-bg', {
+      scale: 1.15,
+      duration: 8,
+      repeat: -1,
+      yoyo: true,
+      ease: 'sine.inOut'
+    });
+
+    // Hero scroll-driven parallax depth
+    gsap.to('.hero-top-band', {
+      y: -32,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#myCarousel',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 0.5
+      }
+    });
+
+    gsap.to('.room3d-wrapper', {
+      y: -18,
+      scale: 0.97,
+      ease: 'none',
+      scrollTrigger: {
+        trigger: '#myCarousel',
+        start: 'top top',
+        end: 'bottom top',
+        scrub: 0.5
+      }
     });
 
     document.querySelectorAll('.metric-number').forEach((numEl) => {
@@ -607,7 +640,8 @@
       });
     });
 
-    gsap.set(revealEls, { opacity: 0, y: 20 });
+    // 3D perspective batched scroll reveal
+    gsap.set(revealEls, { opacity: 0, y: 32, scale: 0.97, transformPerspective: 1000, rotateX: 5 });
     ScrollTrigger.batch(revealEls, {
       interval: 0.08,
       batchMax: 6,
@@ -617,14 +651,35 @@
         gsap.to(batch, {
           opacity: 1,
           y: 0,
-          duration: 0.6,
-          stagger: 0.07,
+          scale: 1,
+          rotateX: 0,
+          duration: 0.72,
+          stagger: 0.08,
           ease: 'power3.out',
           overwrite: true,
           clearProps: 'transform'
         });
       }
     });
+
+    // Staggered Magazine column scroll parallax
+    const magazineOffsetCol = document.querySelector('.magazine-col-offset');
+    if (magazineOffsetCol) {
+      gsap.fromTo(
+        magazineOffsetCol,
+        { y: 28 },
+        {
+          y: -24,
+          ease: 'none',
+          scrollTrigger: {
+            trigger: '#Projects',
+            start: 'top bottom',
+            end: 'bottom top',
+            scrub: 0.6
+          }
+        }
+      );
+    }
 
     const processRailFill = document.querySelector('.process-rail-fill');
     const processMatrix = document.querySelector('.process-matrix');
@@ -634,10 +689,19 @@
         ease: 'none',
         scrollTrigger: {
           trigger: processMatrix,
-          start: 'top 75%',
-          end: 'bottom 65%',
+          start: 'top 78%',
+          end: 'bottom 62%',
           scrub: 0.4
         }
+      });
+
+      document.querySelectorAll('.process-step').forEach((step) => {
+        ScrollTrigger.create({
+          trigger: step,
+          start: 'top 72%',
+          end: 'bottom 35%',
+          toggleClass: 'is-active'
+        });
       });
     }
   } else if (!prefersReducedMotion && revealEls.length > 0) {
