@@ -16,16 +16,21 @@
   align-items: center;
   justify-content: center;
   padding: 24px;
-  background: #171717;
+  background: radial-gradient(circle at 20% 20%, rgba(27, 82, 90, 0.16), transparent 55%),
+              radial-gradient(circle at 80% 80%, rgba(212, 175, 55, 0.18), transparent 55%),
+              var(--bg-canvas);
 }
 
 .login-card {
   width: 100%;
   max-width: 440px;
-  background: var(--bg-canvas);
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+  border: 1px solid var(--glass-border);
   border-radius: var(--radius-shell);
   padding: 36px;
-  box-shadow: var(--shadow-elevated);
+  box-shadow: var(--neo-raised);
 }
 
 .login-brand {
@@ -79,9 +84,10 @@
   position: sticky;
   top: 0;
   z-index: var(--z-nav);
-  background: rgba(255, 255, 255, 0.94);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--border-hairline);
+  background: rgba(232, 236, 242, 0.85);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border-bottom: 1px solid var(--glass-border);
 }
 
 .admin-topbar-inner {
@@ -133,8 +139,9 @@
 }
 
 .admin-tab.is-active {
-  background: var(--ink-primary);
-  color: #ffffff;
+  background: var(--bg-canvas);
+  color: var(--accent);
+  box-shadow: var(--neo-raised-sm);
 }
 
 .admin-panel[hidden] {
