@@ -60,7 +60,7 @@ html {
 
 body {
   margin: 0;
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 15px;
   line-height: 1.65;
   color: var(--ink-dark);
@@ -114,7 +114,7 @@ button {
 .h2,
 .h3,
 .brand-title {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
 }
 
 .h1 {
@@ -441,7 +441,7 @@ button {
 }
 
 .mobile-drawer a:not(.btn-gold) {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.5rem;
   font-weight: 600;
   color: var(--white);
@@ -586,7 +586,7 @@ button {
   -webkit-backdrop-filter: blur(12px);
   border: 1px solid rgba(223, 192, 124, 0.55);
   color: var(--gold-bright);
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
   font-size: 1.05rem;
   font-weight: 600;
@@ -694,7 +694,7 @@ button {
 
 .hero-stat strong {
   display: block;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.35rem;
   font-weight: 700;
   line-height: 1;
@@ -706,7 +706,7 @@ button {
 }
 
 .hero-tagline-script {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
   font-size: 1.2rem;
   font-weight: 600;
@@ -763,7 +763,7 @@ button {
 
 .about-metric strong {
   display: block;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.5rem;
   font-weight: 700;
   color: var(--ink-dark);
@@ -870,7 +870,7 @@ button {
   position: absolute;
   top: 18px;
   right: 20px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.05rem;
   font-weight: 600;
   color: var(--gold-text);
@@ -978,7 +978,7 @@ button {
 
 .dark-metric-box strong {
   display: block;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.55rem;
   font-weight: 700;
   color: var(--green-primary);
@@ -1007,7 +1007,7 @@ button {
 
 .commercial-box h3 {
   margin: 0 0 10px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.35rem;
   color: var(--green-primary);
   letter-spacing: 0.06em;
@@ -1106,7 +1106,7 @@ button {
 
 .service-label h3 {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 700;
   line-height: 1.2;
@@ -1202,7 +1202,7 @@ button {
 
 .project-caption h3 {
   margin: 0 0 2px;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.15rem;
   font-weight: 700;
 }
@@ -1301,7 +1301,7 @@ button {
 }
 
 .process-step-num {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.2rem;
   font-weight: 700;
   color: var(--green-primary);
@@ -1346,7 +1346,7 @@ button {
 }
 
 .google-score {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 2.5rem;
   font-weight: 700;
   color: var(--green-primary);
@@ -1651,7 +1651,7 @@ button {
 
 .map-pin-badge strong {
   display: block;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.1rem;
   color: var(--ink-dark);
 }
@@ -1688,7 +1688,7 @@ button {
 }
 
 .footer-tagline {
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-style: italic;
   font-size: 1.35rem;
   color: var(--gold);
@@ -1758,7 +1758,7 @@ button {
 
 .lightbox-caption h4 {
   margin: 0;
-  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.25rem;
 }
 
@@ -2027,4 +2027,10 @@ button {
     flex-wrap: wrap;
     gap: 12px;
   }
+}
+
+
+/* Crisp aligned lining numerals for stats and metrics */
+.hero-stat strong, .about-metric strong, .dark-metric-box strong, .google-score, .why-num, .process-step-num {
+  font-variant-numeric: lining-nums tabular-nums;
 }
