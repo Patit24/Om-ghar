@@ -642,7 +642,7 @@
         `*Requirement:* ${subject}`,
         `*Project Details:* ${details}`
       ];
-      const waUrl = `https://wa.me/918981870201?text=${encodeURIComponent(waLines.join('\n'))}`;
+      const waUrl = `https://wa.me/918100324234?text=${encodeURIComponent(waLines.join('\n'))}`;
 
       formStatus.className = 'form-status is-success';
       formStatus.textContent = 'Redirecting to WhatsApp… ';
