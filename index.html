@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:ital,wght@0,500..700;1,500..600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 
-  <link rel="stylesheet" href="assets/css/redesign.css?v=18">
+  <link rel="stylesheet" href="assets/css/redesign.css?v=21">
 </head>
 <body id="page-top">
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -71,7 +71,7 @@
     <section id="home" class="hero">
       <div class="hero-bg" aria-hidden="true">
         <video autoplay muted loop playsinline poster="assets/img/hero-living-room.jpg">
-          <source src="assets/homepage.mp4" type="video/mp4">
+          <source src="assets/homepage.mp4?v=2" type="video/mp4">
         </video>
       </div>
       <div class="hero-scrim" aria-hidden="true"></div>
@@ -491,12 +491,18 @@
           <button class="filter-pill is-active" type="button" data-portfolio-filter="All">All</button>
           <button class="filter-pill" type="button" data-portfolio-filter="False Ceiling">False Ceiling</button>
           <button class="filter-pill" type="button" data-portfolio-filter="Living &amp; Dining">Living &amp; Dining</button>
-          <button class="filter-pill" type="button" data-portfolio-filter="Contemporary Bedrooms">Contemporary Bedrooms</button>
+          <button class="filter-pill" type="button" data-portfolio-filter="Bedrooms">Bedrooms</button>
           <button class="filter-pill" type="button" data-portfolio-filter="Modular Kitchen">Modular Kitchen</button>
           <button class="filter-pill" type="button" data-portfolio-filter="Bathrooms">Bathrooms</button>
         </div>
 
         <div id="projectsGrid" class="projects-grid"></div>
+        <div id="projectsLoadMoreWrap" class="projects-load-more-wrap" hidden>
+          <button id="projectsLoadMoreBtn" class="btn-green" type="button">
+            <span id="projectsLoadMoreLabel">Load More Projects</span>
+            <i class="ph ph-arrow-down" aria-hidden="true"></i>
+          </button>
+        </div>
       </div>
     </section>
 
@@ -790,6 +796,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script type="module" src="assets/js/store.js?v=5"></script>
-  <script type="module" src="assets/js/redesign.js?v=7"></script>
+  <script type="module" src="assets/js/redesign.js?v=8"></script>
 </body>
 </html>

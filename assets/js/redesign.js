@@ -100,19 +100,34 @@
     );
   }
 
+  const PROJECTS_INITIAL_LIMIT = 6;
+  const projectsLoadMoreWrap = document.getElementById('projectsLoadMoreWrap');
+  const projectsLoadMoreBtn = document.getElementById('projectsLoadMoreBtn');
+  const projectsLoadMoreLabel = document.getElementById('projectsLoadMoreLabel');
+  let showAllProjects = false;
+  let currentPortfolioFilter = 'All';
+
   function renderPortfolio(filterCategory, shouldAnimate) {
     if (!projectsGrid || !window.OmGharStore) return;
-    const items =
-      filterCategory === 'All'
-        ? cachedPortfolio
+    currentPortfolioFilter = filterCategory || 'All';
+
+    const filtered =
+      currentPortfolioFilter === 'All'
+        ? [...cachedPortfolio]
         : cachedPortfolio.filter((item) => {
-            if (item.category === filterCategory) return true;
+            if (item.category === currentPortfolioFilter) return true;
             const hay = `${item.title || ''} ${item.description || ''}`.toLowerCase();
-            return hay.includes(filterCategory.toLowerCase());
+            return hay.includes(currentPortfolioFilter.toLowerCase());
           });
 
+    // Always show latest uploaded projects first
+    filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+    const hasMore = filtered.length > PROJECTS_INITIAL_LIMIT;
+    const itemsToShow = hasMore && !showAllProjects ? filtered.slice(0, PROJECTS_INITIAL_LIMIT) : filtered;
+
     projectsGrid.innerHTML = '';
-    items.forEach((item) => {
+    itemsToShow.forEach((item) => {
       const imgUrl = window.OmGharStore.resolveMediaUrl(item, 'imageBlob', 'imageSrc');
       const card = document.createElement('article');
       card.className = 'project-card';
@@ -130,14 +145,37 @@
       projectsGrid.appendChild(card);
     });
 
+    if (projectsLoadMoreWrap && projectsLoadMoreBtn && projectsLoadMoreLabel) {
+      if (hasMore) {
+        projectsLoadMoreWrap.hidden = false;
+        const remaining = filtered.length - PROJECTS_INITIAL_LIMIT;
+        const icon = projectsLoadMoreBtn.querySelector('i');
+        if (showAllProjects) {
+          projectsLoadMoreLabel.textContent = 'Show Less';
+          if (icon) icon.className = 'ph ph-arrow-up';
+        } else {
+          projectsLoadMoreLabel.textContent = `Load More Projects (${remaining})`;
+          if (icon) icon.className = 'ph ph-arrow-down';
+        }
+      } else {
+        projectsLoadMoreWrap.hidden = true;
+      }
+    }
+
     if (shouldAnimate) {
       animateDynamicCards(projectsGrid, '.project-card');
     }
   }
 
+  projectsLoadMoreBtn?.addEventListener('click', () => {
+    showAllProjects = !showAllProjects;
+    renderPortfolio(currentPortfolioFilter, true);
+  });
+
   portfolioFilterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const cat = btn.dataset.portfolioFilter || 'All';
+      showAllProjects = false;
       portfolioFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
       renderPortfolio(cat, true);
     });

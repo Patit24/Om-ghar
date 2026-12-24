@@ -40,7 +40,7 @@ const DEFAULT_PORTFOLIO = [
   {
     id: 'proj-3',
     title: 'Contemporary Master Bedroom',
-    category: 'Contemporary Bedrooms',
+    category: 'Bedrooms',
     description: 'Minimalist bedroom suite with upholstered headboard and integrated wardrobe lighting.',
     imageSrc: 'assets/img/portfolio/proj-master-bedroom.jpg',
     createdAt: 1700000004
