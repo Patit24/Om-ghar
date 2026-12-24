@@ -7,13 +7,14 @@
   <title>Om Home Interior | Turnkey Interior Design &amp; Execution</title>
   <meta name="description" content="Om Home Interior delivers complete turnkey interior design, 3D visualization, modular furniture, modern ceiling, architectural lighting, and execution in Kolkata.">
   <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
+  <link rel="preload" as="image" href="assets/logo.webp" type="image/webp" fetchpriority="high">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..600&family=Playfair+Display:ital,wght@0,500..700;1,500..600&display=swap" rel="stylesheet">
   <script src="https://unpkg.com/@phosphor-icons/web@2.1.1"></script>
 
-  <link rel="stylesheet" href="assets/css/redesign.css?v=15">
+  <link rel="stylesheet" href="assets/css/redesign.css?v=16">
 </head>
 <body id="page-top">
   <div class="scroll-progress" aria-hidden="true"></div>
@@ -22,7 +23,10 @@
   <header id="siteHeader" class="site-header">
     <nav class="nav-bar" aria-label="Primary navigation">
       <a class="brand-link" href="#page-top">
-        <img class="brand-logo" src="assets/logo.png" alt="Om Home Interior logo">
+        <picture class="brand-logo-picture">
+          <source type="image/webp" srcset="assets/logo-128.webp 1x, assets/logo.webp 2x, assets/logo.webp 3x">
+          <img class="brand-logo" src="assets/logo.png?v=2" srcset="assets/logo-128.png 1x, assets/logo.png?v=2 2x" alt="Om Home Interior logo" width="44" height="44" decoding="sync" fetchpriority="high">
+        </picture>
         <div class="brand-text-wrap">
           <span class="brand-title">OM HOME INTERIOR</span>
           <span class="brand-sub">Spaces Designed Around You</span>
@@ -78,7 +82,7 @@
             <div class="eyebrow-line">WELCOME TO OM HOME INTERIOR</div>
             <h1 class="h1">Transforming<br>Spaces into<br><span class="gold">Extraordinary Living</span></h1>
             <p class="hero-sub">
-              With a perfect blend of aesthetics, functionality and craftsmanship, we design homes that inspire.
+              We specialise in delivering complete turnkey interior solutions with transparent timelines, premium quality, and total accountability—seamlessly and hassle-free.
             </p>
 
             <div class="hero-pillars">
@@ -139,7 +143,7 @@
             </span>
             <h2 class="h2">Building Trust<br>Through <span class="about-accent">Every Space</span><br>We Create.</h2>
             <p class="section-sub about-lead">
-              Our journey began in West India with a dream, a passion for design. Today, as we continue our journey in Kolkata, we remain committed to turning our clients’ dreams into beautiful spaces built on quality, dedication, and trust.
+              Our journey began in West India with a passion for design and a commitment to quality. Today, we are proud to have established ourselves in Kolkata as a trusted name in the interior design industry. We are sincerely grateful to our clients for their continued trust and support. At Om Home Interior, our vision is to make quality interior design accessible to everyone by offering thoughtfully designed, budget-friendly solutions tailored to individual choices and needs. We aspire to bring a fresh perspective and a new standard to Kolkata’s interior design industry through creativity, transparency, and dedication.
             </p>
             <div class="about-metrics-row">
               <div class="about-metric about-metric--emerald">
@@ -664,7 +668,10 @@
     <div class="container">
       <div class="footer-inner">
         <div class="brand-link">
-          <img class="brand-logo" src="assets/logo.png" alt="Om Home Interior logo">
+          <picture class="brand-logo-picture">
+            <source type="image/webp" srcset="assets/logo-128.webp 1x, assets/logo.webp 2x, assets/logo.webp 3x">
+            <img class="brand-logo" src="assets/logo.png?v=2" srcset="assets/logo-128.png 1x, assets/logo.png?v=2 2x" alt="Om Home Interior logo" width="44" height="44" loading="lazy" decoding="async">
+          </picture>
           <span class="brand-title">OM HOME INTERIOR</span>
         </div>
         <div class="footer-tagline">Dreams designed, spaces defined</div>
@@ -695,7 +702,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
-  <script type="module" src="assets/js/store.js?v=4"></script>
-  <script type="module" src="assets/js/redesign.js?v=5"></script>
+  <script type="module" src="assets/js/store.js?v=5"></script>
+  <script type="module" src="assets/js/redesign.js?v=6"></script>
 </body>
 </html>

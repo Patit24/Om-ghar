@@ -585,9 +585,39 @@
         return;
       }
 
+      const name = nameEl.value.trim();
+      const phone = phoneEl.value.trim();
+      const subject = subjectEl.value.trim();
+      const details = msgEl.value.trim();
+
+      const waLines = [
+        'Hello Om Home Interior, I have a new enquiry:',
+        '',
+        `*Name:* ${name}`,
+        `*Phone:* ${phone}`,
+        `*Requirement:* ${subject}`,
+        `*Project Details:* ${details}`
+      ];
+      const waUrl = `https://wa.me/918981870201?text=${encodeURIComponent(waLines.join('\n'))}`;
+
       formStatus.className = 'form-status is-success';
-      formStatus.textContent = 'Thank you. Our studio team will contact you within one business day.';
+      formStatus.textContent = 'Redirecting to WhatsApp… ';
+      const waLink = document.createElement('a');
+      waLink.href = waUrl;
+      waLink.target = '_blank';
+      waLink.rel = 'noopener noreferrer';
+      waLink.textContent = 'Open WhatsApp';
+      waLink.style.textDecoration = 'underline';
+      waLink.style.fontWeight = '600';
+      waLink.style.color = 'inherit';
+      formStatus.appendChild(waLink);
+
       contactForm.reset();
+
+      const opened = window.open(waUrl, '_blank', 'noopener,noreferrer');
+      if (!opened) {
+        window.location.href = waUrl;
+      }
     });
   }
 })();

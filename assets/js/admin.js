@@ -1,13 +1,10 @@
 /* ==========================================================================
-   Om Ghar Interior - Admin Panel Controller (Firebase Auth + Firestore/Storage)
+   Om Home Interior - Admin Panel Controller (Pre-set Local Auth + Hybrid Store)
    ========================================================================== */
 
-import {
-  signInWithEmailAndPassword,
-  onAuthStateChanged,
-  signOut
-} from 'https://www.gstatic.com/firebasejs/11.4.0/firebase-auth.js';
-import { auth } from './firebase-config.js';
+const ADMIN_SESSION_KEY = 'omhome_admin_authenticated';
+const PRESET_USERNAME = 'admin';
+const PRESET_PASSWORD = 'OmHome@2026';
 
 const adminGate = document.getElementById('adminGate');
 const adminShell = document.getElementById('adminShell');
@@ -19,8 +16,8 @@ const loginError = document.getElementById('loginError');
 const loginSubmitBtn = document.getElementById('loginSubmitBtn');
 const logoutBtn = document.getElementById('logoutBtn');
 
-function setAuthenticated(user) {
-  if (user) {
+function setAuthenticated(isLoggedIn) {
+  if (isLoggedIn) {
     adminGate.hidden = true;
     adminGate.style.display = 'none';
     adminShell.hidden = false;
@@ -32,9 +29,7 @@ function setAuthenticated(user) {
   }
 }
 
-onAuthStateChanged(auth, (user) => {
-  setAuthenticated(user);
-});
+setAuthenticated(sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true');
 
 if (togglePassBtn && passwordInput) {
   togglePassBtn.addEventListener('click', () => {
@@ -46,36 +41,38 @@ if (togglePassBtn && passwordInput) {
 }
 
 if (loginForm) {
-  loginForm.addEventListener('submit', async (e) => {
+  loginForm.addEventListener('submit', (e) => {
     e.preventDefault();
     loginError.textContent = '';
-    const email = emailInput.value.trim();
+    const username = emailInput.value.trim();
     const password = passwordInput.value;
 
-    if (!email || !password) {
-      loginError.textContent = 'Please enter both email and password.';
+    if (!username || !password) {
+      loginError.textContent = 'Please enter both username and password.';
       return;
     }
 
     if (loginSubmitBtn) loginSubmitBtn.disabled = true;
 
-    try {
-      await signInWithEmailAndPassword(auth, email, password);
+    const validUser = username.toLowerCase() === PRESET_USERNAME || username.toLowerCase() === 'admin@omhomeinterior.com';
+    const validPass = password === PRESET_PASSWORD;
+
+    if (validUser && validPass) {
+      sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
       passwordInput.value = '';
-    } catch (err) {
-      loginError.textContent =
-        err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' || err.code === 'auth/user-not-found'
-          ? 'Invalid admin email or password.'
-          : err.message || 'Sign in failed. Please check Firebase Auth configuration.';
+      setAuthenticated(true);
+    } else {
+      loginError.textContent = 'Invalid username or password.';
       passwordInput.focus();
-    } finally {
-      if (loginSubmitBtn) loginSubmitBtn.disabled = false;
     }
+
+    if (loginSubmitBtn) loginSubmitBtn.disabled = false;
   });
 }
 
-logoutBtn?.addEventListener('click', async () => {
-  await signOut(auth);
+logoutBtn?.addEventListener('click', () => {
+  sessionStorage.removeItem(ADMIN_SESSION_KEY);
+  setAuthenticated(false);
 });
 
 // ------------------------------------------------------------------------
@@ -178,7 +175,7 @@ portfolioForm?.addEventListener('submit', async (e) => {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    await window.OmGharStore.addPortfolioItem({
+    const saved = await window.OmGharStore.addPortfolioItem({
       title,
       category,
       description,
@@ -188,7 +185,9 @@ portfolioForm?.addEventListener('submit', async (e) => {
     portfolioPreview.classList.remove('has-media');
     portfolioPreview.innerHTML = '';
     portfolioStatus.className = 'form-status is-success';
-    portfolioStatus.textContent = 'Portfolio photo uploaded to Firebase Storage and published.';
+    portfolioStatus.textContent = saved._localOnly
+      ? 'Project uploaded and published! (Saved locally in this browser — appears immediately on the website.)'
+      : 'Portfolio photo uploaded and published.';
     await renderAdminPortfolio();
   } catch (err) {
     portfolioStatus.className = 'form-status is-error';
@@ -320,7 +319,7 @@ reviewForm?.addEventListener('submit', async (e) => {
   if (submitBtn) submitBtn.disabled = true;
 
   try {
-    await window.OmGharStore.addReview({
+    const saved = await window.OmGharStore.addReview({
       type,
       name,
       location,
@@ -338,7 +337,9 @@ reviewForm?.addEventListener('submit', async (e) => {
     }
     modeBtns[0]?.click();
     reviewStatus.className = 'form-status is-success';
-    reviewStatus.textContent = 'Customer testimonial published to Firestore.';
+    reviewStatus.textContent = saved._localOnly
+      ? 'Customer testimonial published! (Saved locally in this browser — appears immediately on the website.)'
+      : 'Customer testimonial published.';
     await renderAdminReviews();
   } catch (err) {
     reviewStatus.className = 'form-status is-error';

@@ -104,6 +104,64 @@ const DEFAULT_REVIEWS = [
   }
 ];
 
+// ==========================================================================
+// Local IndexedDB Store (for instant reliable image/video uploads without Auth)
+// ==========================================================================
+const IDB_NAME = 'omHomeLocalDB';
+const IDB_VERSION = 1;
+const blobUrlCache = new Map();
+
+function openLocalDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+    req.onupgradeneeded = () => {
+      const idb = req.result;
+      if (!idb.objectStoreNames.contains('portfolio')) {
+        idb.createObjectStore('portfolio', { keyPath: 'id' });
+      }
+      if (!idb.objectStoreNames.contains('reviews')) {
+        idb.createObjectStore('reviews', { keyPath: 'id' });
+      }
+    };
+    req.onsuccess = () => resolve(req.result);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbGetAll(storeName) {
+  try {
+    const idb = await openLocalDB();
+    return await new Promise((resolve, reject) => {
+      const tx = idb.transaction(storeName, 'readonly');
+      const req = tx.objectStore(storeName).getAll();
+      req.onsuccess = () => resolve(req.result || []);
+      req.onerror = () => reject(req.error);
+    });
+  } catch (_) {
+    return [];
+  }
+}
+
+async function idbPut(storeName, item) {
+  const idb = await openLocalDB();
+  return new Promise((resolve, reject) => {
+    const tx = idb.transaction(storeName, 'readwrite');
+    const req = tx.objectStore(storeName).put(item);
+    req.onsuccess = () => resolve(item);
+    req.onerror = () => reject(req.error);
+  });
+}
+
+async function idbDelete(storeName, id) {
+  const idb = await openLocalDB();
+  return new Promise((resolve, reject) => {
+    const tx = idb.transaction(storeName, 'readwrite');
+    const req = tx.objectStore(storeName).delete(id);
+    req.onsuccess = () => resolve();
+    req.onerror = () => reject(req.error);
+  });
+}
+
 function withTimeout(promise, ms) {
   return Promise.race([
     promise,
@@ -112,86 +170,143 @@ function withTimeout(promise, ms) {
 }
 
 async function getPortfolio() {
+  const localItems = await idbGetAll('portfolio');
+  let remoteItems = [];
   try {
     const q = query(collection(db, 'portfolio'), orderBy('createdAt', 'desc'));
-    const snap = await withTimeout(getDocs(q), 2500);
+    const snap = await withTimeout(getDocs(q), 2000);
     if (!snap.empty) {
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      remoteItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     }
   } catch (err) {
     console.warn('Firestore portfolio read fallback:', err.message);
   }
-  return [...DEFAULT_PORTFOLIO].sort((a, b) => b.createdAt - a.createdAt);
+  const base = remoteItems.length ? remoteItems : DEFAULT_PORTFOLIO;
+  return [...localItems, ...base].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
 async function addPortfolioItem({ title, category, description, imageBlob }) {
-  let imageSrc = '';
-  if (imageBlob) {
-    const safeName = `${Date.now()}-${imageBlob.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const storageRef = ref(storage, `portfolio/${safeName}`);
-    await uploadBytes(storageRef, imageBlob);
-    imageSrc = await getDownloadURL(storageRef);
+  try {
+    let imageSrc = '';
+    if (imageBlob) {
+      const safeName = `${Date.now()}-${imageBlob.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const storageRef = ref(storage, `portfolio/${safeName}`);
+      await withTimeout(uploadBytes(storageRef, imageBlob), 4000);
+      imageSrc = await withTimeout(getDownloadURL(storageRef), 3000);
+    }
+
+    const payload = {
+      title,
+      category,
+      description,
+      imageSrc,
+      createdAt: Date.now()
+    };
+
+    const docRef = await withTimeout(addDoc(collection(db, 'portfolio'), payload), 3000);
+    return { id: docRef.id, ...payload };
+  } catch (err) {
+    console.warn('Cloud portfolio upload unavailable, saving to IndexedDB:', err.message);
+    const localItem = {
+      id: `local-proj-${Date.now()}`,
+      title,
+      category,
+      description,
+      imageBlob: imageBlob || null,
+      imageSrc: '',
+      createdAt: Date.now(),
+      _localOnly: true
+    };
+    await idbPut('portfolio', localItem);
+    return localItem;
   }
-
-  const payload = {
-    title,
-    category,
-    description,
-    imageSrc,
-    createdAt: Date.now()
-  };
-
-  const docRef = await addDoc(collection(db, 'portfolio'), payload);
-  return { id: docRef.id, ...payload };
 }
 
 async function deletePortfolioItem(id) {
+  if (String(id).startsWith('local-')) {
+    await idbDelete('portfolio', id);
+    return;
+  }
   await deleteDoc(doc(db, 'portfolio', id));
 }
 
 async function getReviews() {
+  const localItems = await idbGetAll('reviews');
+  let remoteItems = [];
   try {
     const q = query(collection(db, 'reviews'), orderBy('createdAt', 'desc'));
-    const snap = await withTimeout(getDocs(q), 2500);
+    const snap = await withTimeout(getDocs(q), 2000);
     if (!snap.empty) {
-      return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      remoteItems = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
     }
   } catch (err) {
     console.warn('Firestore reviews read fallback:', err.message);
   }
-  return [...DEFAULT_REVIEWS].sort((a, b) => b.createdAt - a.createdAt);
+  const base = remoteItems.length ? remoteItems : DEFAULT_REVIEWS;
+  return [...localItems, ...base].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
 }
 
 async function addReview({ type, name, location, projectType, rating, quote, videoBlob, videoUrl }) {
-  let finalVideoUrl = videoUrl || '';
-  if (type === 'video' && videoBlob) {
-    const safeName = `${Date.now()}-${videoBlob.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
-    const storageRef = ref(storage, `reviews/${safeName}`);
-    await uploadBytes(storageRef, videoBlob);
-    finalVideoUrl = await getDownloadURL(storageRef);
+  try {
+    let finalVideoUrl = videoUrl || '';
+    if (type === 'video' && videoBlob) {
+      const safeName = `${Date.now()}-${videoBlob.name.replace(/[^a-zA-Z0-9._-]/g, '_')}`;
+      const storageRef = ref(storage, `reviews/${safeName}`);
+      await withTimeout(uploadBytes(storageRef, videoBlob), 6000);
+      finalVideoUrl = await withTimeout(getDownloadURL(storageRef), 3000);
+    }
+
+    const payload = {
+      type,
+      name,
+      location,
+      projectType: projectType || '',
+      rating: Number(rating || 5),
+      quote: quote || '',
+      videoUrl: finalVideoUrl,
+      createdAt: Date.now()
+    };
+
+    const docRef = await withTimeout(addDoc(collection(db, 'reviews'), payload), 3000);
+    return { id: docRef.id, ...payload };
+  } catch (err) {
+    console.warn('Cloud review upload unavailable, saving to IndexedDB:', err.message);
+    const localItem = {
+      id: `local-rev-${Date.now()}`,
+      type,
+      name,
+      location,
+      projectType: projectType || '',
+      rating: Number(rating || 5),
+      quote: quote || '',
+      videoBlob: type === 'video' ? (videoBlob || null) : null,
+      videoUrl: videoUrl || '',
+      createdAt: Date.now(),
+      _localOnly: true
+    };
+    await idbPut('reviews', localItem);
+    return localItem;
   }
-
-  const payload = {
-    type,
-    name,
-    location,
-    projectType: projectType || '',
-    rating: Number(rating || 5),
-    quote: quote || '',
-    videoUrl: finalVideoUrl,
-    createdAt: Date.now()
-  };
-
-  const docRef = await addDoc(collection(db, 'reviews'), payload);
-  return { id: docRef.id, ...payload };
 }
 
 async function deleteReview(id) {
+  if (String(id).startsWith('local-')) {
+    await idbDelete('reviews', id);
+    return;
+  }
   await deleteDoc(doc(db, 'reviews', id));
 }
 
-function resolveMediaUrl(item, _blobKey, srcKey) {
-  return item[srcKey] || '';
+function resolveMediaUrl(item, blobKey, srcKey) {
+  const blob = item?.[blobKey];
+  if (blob instanceof Blob) {
+    const cacheKey = `${item.id}:${blobKey}`;
+    if (!blobUrlCache.has(cacheKey)) {
+      blobUrlCache.set(cacheKey, URL.createObjectURL(blob));
+    }
+    return blobUrlCache.get(cacheKey);
+  }
+  return item?.[srcKey] || '';
 }
 
 function toYouTubeEmbed(url) {

@@ -6,6 +6,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Admin Panel | Om Home Interior</title>
   <link rel="icon" href="assets/img/favicon.ico" type="image/x-icon">
+  <link rel="preload" as="image" href="assets/logo.webp" type="image/webp" fetchpriority="high">
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +21,10 @@
   <section id="adminGate" class="admin-gate" aria-label="Admin login">
     <div class="login-card">
       <div class="login-brand">
-        <img src="assets/logo.png" alt="Om Home Interior logo">
+        <picture>
+          <source type="image/webp" srcset="assets/logo-128.webp 1x, assets/logo.webp 2x, assets/logo.webp 3x">
+          <img src="assets/logo.png?v=2" srcset="assets/logo-128.png 1x, assets/logo.png?v=2 2x" alt="Om Home Interior logo" width="44" height="44" decoding="sync" fetchpriority="high">
+        </picture>
         <div>
           <div class="brand-name">Om Home <span>Interior</span></div>
           <span style="font-size: 13px; color: var(--ink-muted);">Studio Admin Portal</span>
@@ -29,13 +33,13 @@
 
       <h1 class="h2" style="font-size: 1.65rem;">Sign in to Admin Panel</h1>
       <p class="body-text" style="margin-bottom: 22px;">
-        Enter your studio password to upload portfolio photos and manage text or video testimonials.
+        Enter your studio username and password to upload project photos and manage text or video testimonials.
       </p>
 
       <form id="loginForm" novalidate>
         <div class="form-field" style="margin-bottom: 14px;">
-          <label for="adminEmail">Admin Email</label>
-          <input id="adminEmail" class="form-control" type="email" placeholder="admin@omhomeinterior.com" required autocomplete="email">
+          <label for="adminEmail">Username</label>
+          <input id="adminEmail" class="form-control" type="text" placeholder="Enter admin username" required autocomplete="username">
         </div>
 
         <div class="form-field" style="margin-bottom: 16px;">
@@ -49,11 +53,9 @@
           <span id="loginError" class="field-error" aria-live="polite"></span>
         </div>
 
-        <button id="loginSubmitBtn" type="submit" class="btn-primary" style="width: 100%; justify-content: space-between;">
-          <span>Sign In with Firebase</span>
-          <span class="btn-icon-circle" aria-hidden="true">
-            <i class="ph ph-lock-open"></i>
-          </span>
+        <button id="loginSubmitBtn" type="submit" class="btn-green" style="width: 100%; justify-content: center;">
+          <span>Sign In to Admin Panel</span>
+          <i class="ph ph-lock-open" aria-hidden="true"></i>
         </button>
       </form>
 
@@ -68,7 +70,10 @@
     <header class="admin-topbar">
       <div class="admin-topbar-inner">
         <a class="brand-link" href="index.html">
-          <img class="brand-logo" src="assets/logo.png" alt="Om Home Interior logo">
+          <picture>
+            <source type="image/webp" srcset="assets/logo-128.webp 1x, assets/logo.webp 2x, assets/logo.webp 3x">
+            <img class="brand-logo" src="assets/logo.png?v=2" srcset="assets/logo-128.png 1x, assets/logo.png?v=2 2x" alt="Om Home Interior logo" width="44" height="44" decoding="sync" fetchpriority="high">
+          </picture>
           <span class="brand-name">Om Home <span>Admin</span></span>
         </a>
 
@@ -117,10 +122,13 @@
               </div>
 
               <div class="form-field" style="margin-bottom: 14px;">
-                <label for="portfolioCategory">Category</label>
-                <select id="portfolioCategory" class="form-control">
-                  <option value="Residential">Residential</option>
-                  <option value="Commercial">Commercial</option>
+                <label for="portfolioCategory">Category (matches website filter)</label>
+                <select id="portfolioCategory" class="form-control" required>
+                  <option value="False Ceiling">False Ceiling</option>
+                  <option value="Living & Dining">Living &amp; Dining</option>
+                  <option value="Contemporary Bedrooms">Contemporary Bedrooms</option>
+                  <option value="Modular Kitchen">Modular Kitchen</option>
+                  <option value="Bathrooms">Bathrooms</option>
                 </select>
               </div>
 
@@ -129,11 +137,9 @@
                 <textarea id="portfolioDesc" class="form-control" rows="3" placeholder="Scope of work, materials, and lighting highlights" required></textarea>
               </div>
 
-              <button type="submit" class="btn-primary">
+              <button type="submit" class="btn-green">
                 <span>Publish to Portfolio</span>
-                <span class="btn-icon-circle" aria-hidden="true">
-                  <i class="ph ph-plus"></i>
-                </span>
+                <i class="ph ph-plus" aria-hidden="true"></i>
               </button>
 
               <div id="portfolioStatus" class="form-status" role="status" aria-live="polite"></div>
@@ -213,11 +219,9 @@
                 <textarea id="reviewQuote" class="form-control" rows="3" placeholder="Share what the customer said about their project"></textarea>
               </div>
 
-              <button type="submit" class="btn-primary">
+              <button type="submit" class="btn-green">
                 <span>Publish Review</span>
-                <span class="btn-icon-circle" aria-hidden="true">
-                  <i class="ph ph-plus"></i>
-                </span>
+                <i class="ph ph-plus" aria-hidden="true"></i>
               </button>
 
               <div id="reviewStatus" class="form-status" role="status" aria-live="polite"></div>
@@ -235,7 +239,7 @@
     </main>
   </div>
 
-  <script type="module" src="assets/js/store.js"></script>
-  <script type="module" src="assets/js/admin.js"></script>
+  <script type="module" src="assets/js/store.js?v=5"></script>
+  <script type="module" src="assets/js/admin.js?v=2"></script>
 </body>
 </html>
