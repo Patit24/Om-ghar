@@ -982,6 +982,160 @@ button {
   color: rgba(255, 255, 255, 0.85);
 }
 
+/* ==========================================================================
+   Who We Are Section (Editorial Split — Swap assets/img/who-we-are.jpg later)
+   ========================================================================== */
+.who-we-are-section {
+  position: relative;
+  background:
+    radial-gradient(circle at 90% 18%, rgba(223, 192, 124, 0.2) 0%, rgba(223, 192, 124, 0) 42%),
+    radial-gradient(circle at 12% 85%, rgba(19, 82, 62, 0.08) 0%, rgba(19, 82, 62, 0) 42%),
+    #faf6ee;
+  border-top: 1px solid rgba(223, 192, 124, 0.35);
+  overflow: hidden;
+}
+
+.who-we-are-grid {
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 54px;
+  align-items: center;
+}
+
+.who-we-are-media {
+  position: relative;
+}
+
+.who-we-are-photo-card {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3;
+  border: 2px solid rgba(223, 192, 124, 0.65);
+  box-shadow: 0 24px 48px -20px rgba(19, 52, 37, 0.32);
+  background: var(--green-deep);
+}
+
+.who-we-are-photo-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+  display: block;
+}
+
+.who-we-are-badge {
+  position: absolute;
+  left: 18px;
+  bottom: 18px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 16px;
+  border-radius: 14px;
+  background: rgba(14, 39, 28, 0.92);
+  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(223, 192, 124, 0.65);
+  box-shadow: 0 12px 26px rgba(0, 0, 0, 0.28);
+}
+
+.who-we-are-badge i {
+  font-size: 22px;
+  color: var(--gold-bright);
+  flex-shrink: 0;
+}
+
+.who-we-are-badge strong {
+  display: block;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 14.5px;
+  color: var(--gold-bright);
+  line-height: 1.15;
+}
+
+.who-we-are-badge span {
+  display: block;
+  font-size: 11.5px;
+  color: rgba(255, 255, 255, 0.82);
+}
+
+.who-we-are-copy .h2 {
+  color: var(--green-deep);
+}
+
+.who-we-are-sub {
+  margin-top: 6px;
+  margin-bottom: 0;
+}
+
+.who-we-are-text {
+  margin: 0 0 24px;
+  font-size: 15px;
+  line-height: 1.68;
+  color: #32423a;
+  max-width: 56ch;
+}
+
+.who-we-are-pillars {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 26px;
+}
+
+.who-pillar-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  border: 1px solid rgba(223, 192, 124, 0.42);
+  box-shadow: 0 10px 22px -16px rgba(19, 52, 37, 0.24);
+}
+
+.who-pillar-icon {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--green-deep), var(--green-mid));
+  color: var(--gold-bright);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.who-pillar-item strong {
+  display: block;
+  font-size: 14.5px;
+  color: var(--green-deep);
+  margin-bottom: 2px;
+}
+
+.who-pillar-item span {
+  display: block;
+  font-size: 13px;
+  color: #4f5f57;
+  line-height: 1.45;
+}
+
+@media (max-width: 1024px) {
+  .who-we-are-grid {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+}
+
+@media (max-width: 640px) {
+  .who-we-are-badge {
+    left: 12px;
+    bottom: 12px;
+    padding: 8px 12px;
+  }
+}
+
 /* Why Choose Us (Exact Match to Reference Image 4: Full-Bleed Right Photo + Overlapping 2x2 Cards) */
 .why-section {
   position: relative;
