@@ -23,51 +23,51 @@ import { db, storage } from './firebase-config.js';
 const DEFAULT_PORTFOLIO = [
   {
     id: 'proj-1',
-    title: 'Salt Lake 3BHK Residence',
-    category: 'Residential',
-    description: 'Complete turnkey woodwork, gypsum ceiling, and warm cove lighting.',
-    imageSrc: 'assets/img/portfolio/1.jpg',
-    createdAt: 1700000001
+    title: 'Designer Gypsum False Ceiling',
+    category: 'False Ceiling',
+    description: 'Layered gypsum false ceiling with recessed cove lighting and warm spotlights.',
+    imageSrc: 'assets/img/portfolio/proj-false-ceiling.jpg',
+    createdAt: 1700000006
   },
   {
     id: 'proj-2',
-    title: 'Ballygunge Modular Kitchen',
-    category: 'Residential',
-    description: 'Matte PU cabinetry with quartz countertop and tall pantry.',
-    imageSrc: 'assets/img/portfolio/2.jpg',
-    createdAt: 1700000002
-  },
-  {
-    id: 'proj-3',
-    title: 'New Town Corporate Suite',
-    category: 'Commercial',
-    description: 'Acoustic conference room and commercial T-grid ceiling.',
-    imageSrc: 'assets/img/portfolio/3.jpg',
-    createdAt: 1700000003
-  },
-  {
-    id: 'proj-4',
-    title: 'Alipore Master Bedroom',
-    category: 'Residential',
-    description: 'Fluted wall paneling and integrated wardrobe lighting.',
-    imageSrc: 'assets/img/portfolio/4.jpg',
-    createdAt: 1700000004
-  },
-  {
-    id: 'proj-5',
-    title: 'Park Street Showroom',
-    category: 'Commercial',
-    description: 'Custom display millwork and high-CRI COB spotlighting.',
-    imageSrc: 'assets/img/portfolio/5.jpg',
+    title: 'Open-Concept Living & Dining',
+    category: 'Living & Dining',
+    description: 'Cohesive living and dining lounge with fluted wood paneling and modern furniture.',
+    imageSrc: 'assets/img/portfolio/proj-living-dining.jpg',
     createdAt: 1700000005
   },
   {
+    id: 'proj-3',
+    title: 'Contemporary Master Bedroom',
+    category: 'Contemporary Bedrooms',
+    description: 'Minimalist bedroom suite with upholstered headboard and integrated wardrobe lighting.',
+    imageSrc: 'assets/img/portfolio/proj-master-bedroom.jpg',
+    createdAt: 1700000004
+  },
+  {
+    id: 'proj-4',
+    title: 'Luxury Modular Kitchen',
+    category: 'Modular Kitchen',
+    description: 'Matte PU modular cabinetry with quartz countertop and tall pantry units.',
+    imageSrc: 'assets/img/portfolio/proj-modular-kitchen.jpg',
+    createdAt: 1700000003
+  },
+  {
+    id: 'proj-5',
+    title: 'Modern Spa Bathroom',
+    category: 'Bathrooms',
+    description: 'Large-format stone tiles, backlit vanity mirror, and frameless glass partition.',
+    imageSrc: 'assets/img/portfolio/proj-spa-bathroom.jpg',
+    createdAt: 1700000002
+  },
+  {
     id: 'proj-6',
-    title: 'New Alipore 2BHK Living Room',
-    category: 'Residential',
-    description: '2BHK open living room with fluted paneling and soft cove lighting.',
-    imageSrc: 'assets/img/portfolio/6.jpg',
-    createdAt: 1700000006
+    title: 'Luxury Living & Dining Suite',
+    category: 'Living & Dining',
+    description: 'Custom seating layout with architectural chandelier and warm ambient finishes.',
+    imageSrc: 'assets/img/hero-living-room.jpg',
+    createdAt: 1700000001
   }
 ];
 

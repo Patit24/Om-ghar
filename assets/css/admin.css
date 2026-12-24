@@ -41,8 +41,14 @@
 }
 
 .login-brand img {
-  height: 40px;
-  width: auto;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: cover;
+  object-position: center;
+  border-radius: 50%;
+  border: 1.5px solid var(--gold, #dfc07c);
+  background: #faf6ee;
 }
 
 .password-wrap {
