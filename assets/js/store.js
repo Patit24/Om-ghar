@@ -60,6 +60,14 @@ const DEFAULT_PORTFOLIO = [
     description: 'Custom display millwork and high-CRI COB spotlighting.',
     imageSrc: 'assets/img/portfolio/5.jpg',
     createdAt: 1700000005
+  },
+  {
+    id: 'proj-6',
+    title: 'New Alipore 2BHK Living Room',
+    category: 'Residential',
+    description: '2BHK open living room with fluted paneling and soft cove lighting.',
+    imageSrc: 'assets/img/portfolio/6.jpg',
+    createdAt: 1700000006
   }
 ];
 

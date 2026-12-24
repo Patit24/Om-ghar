@@ -1,12 +1,13 @@
 /* ==========================================================================
-   Om Ghar Interior - Architectural Layout Overhaul Scripts
-   GSAP 3 + ScrollTrigger + Emil Design Engineering Interactions
+   Om Home Interior - Premium GSAP 3 + ScrollTrigger Animation System
+   Desktop (full choreography, parallax, line-drawing, masked text & images)
+   Tablet/Mobile (lightweight fade/slide staggers, zero heavy scrub/pin)
+   Safe by default: elements stay visible if JS or GSAP fails to load
    ========================================================================== */
 
 (function () {
   'use strict';
 
-  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const hasGSAP = typeof window.gsap !== 'undefined' && typeof window.ScrollTrigger !== 'undefined';
 
   if (hasGSAP) {
@@ -14,12 +15,10 @@
   }
 
   // ------------------------------------------------------------------------
-  // 1. Header Scroll State & Active Section Highlighting
+  // 1. Header Scroll State, Active Nav Tracking & Mobile Drawer
   // ------------------------------------------------------------------------
   const siteHeader = document.getElementById('siteHeader');
-  const heroSection = document.getElementById('myCarousel');
-  const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
-
+  const heroSection = document.getElementById('home');
   if (siteHeader && heroSection) {
     const headerObserver = new IntersectionObserver(
       (entries) => {
@@ -27,11 +26,12 @@
           siteHeader.classList.toggle('is-scrolled', !entry.isIntersecting);
         });
       },
-      { threshold: 0.9 }
+      { threshold: 0.85 }
     );
     headerObserver.observe(heroSection);
   }
 
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[href^="#"]'));
   const sections = navLinks
     .map((link) => {
       const target = document.querySelector(link.getAttribute('href'));
@@ -52,13 +52,9 @@
       },
       { rootMargin: '-35% 0px -55% 0px', threshold: 0 }
     );
-
     sections.forEach(({ target }) => sectionObserver.observe(target));
   }
 
-  // ------------------------------------------------------------------------
-  // 2. Mobile Navigation Drawer
-  // ------------------------------------------------------------------------
   const menuToggle = document.getElementById('menuToggle');
   const mobileDrawer = document.getElementById('mobileDrawer');
 
@@ -67,340 +63,21 @@
     menuToggle.setAttribute('aria-expanded', String(isOpen));
     mobileDrawer.classList.toggle('is-open', isOpen);
     mobileDrawer.setAttribute('aria-hidden', String(!isOpen));
-    document.body.style.overflow = isOpen ? 'hidden' : '';
   }
 
-  if (menuToggle && mobileDrawer) {
-    menuToggle.addEventListener('click', () => {
-      const expanded = menuToggle.getAttribute('aria-expanded') === 'true';
-      setDrawerOpen(!expanded);
-    });
-
-    mobileDrawer.querySelectorAll('a').forEach((link) => {
-      link.addEventListener('click', () => setDrawerOpen(false));
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && mobileDrawer.classList.contains('is-open')) {
-        setDrawerOpen(false);
-        menuToggle.focus();
-      }
-    });
-  }
-
-  // ------------------------------------------------------------------------
-  // 3. Panoramic 3D Room Slider (GSAP 3D Coverflow + Mouse Tilt + Swipe)
-  // ------------------------------------------------------------------------
-  const roomStage = document.getElementById('room3dStage');
-  const roomCards = Array.from(document.querySelectorAll('.room3d-card'));
-  const roomDots = Array.from(document.querySelectorAll('.room3d-dot'));
-  const roomPrevBtn = document.getElementById('room3dPrev');
-  const roomNextBtn = document.getElementById('room3dNext');
-  const heroAmbient = document.getElementById('heroAmbient');
-  let activeRoom = 0;
-  let roomTimer = null;
-
-  function layout3DRooms(index, immediate) {
-    const total = roomCards.length;
-    if (total === 0) return;
-    activeRoom = ((index % total) + total) % total;
-
-    roomCards.forEach((card, i) => {
-      let offset = i - activeRoom;
-      if (offset > total / 2) offset -= total;
-      if (offset < -total / 2) offset += total;
-
-      const absOffset = Math.abs(offset);
-      const isActive = offset === 0;
-      const xPercent = offset * 56;
-      const zDepth = isActive ? 90 : -150 * absOffset;
-      const rotateY = offset * -26;
-      const scale = isActive ? 1 : Math.max(0.72, 1 - absOffset * 0.16);
-      const opacity = absOffset > 1 ? 0.28 : isActive ? 1 : 0.72;
-
-      card.classList.toggle('is-active', isActive);
-      card.style.zIndex = String(10 - absOffset);
-
-      const props = {
-        xPercent,
-        z: zDepth,
-        rotateY,
-        rotateX: 0,
-        scale,
-        opacity,
-        duration: immediate ? 0 : 0.7,
-        ease: 'power3.out',
-        overwrite: true
-      };
-
-      if (hasGSAP) {
-        window.gsap.to(card, props);
-      } else {
-        card.style.transform = `translateX(${xPercent}%) translateZ(${zDepth}px) rotateY(${rotateY}deg) scale(${scale})`;
-        card.style.opacity = String(opacity);
-      }
-    });
-
-    roomDots.forEach((dot, i) => {
-      const isSelected = i === activeRoom;
-      dot.classList.toggle('is-active', isSelected);
-      dot.setAttribute('aria-selected', String(isSelected));
-    });
-
-    const activeImg = roomCards[activeRoom]?.querySelector('img');
-    if (heroAmbient && activeImg) {
-      heroAmbient.style.backgroundImage = `url('${activeImg.getAttribute('src')}')`;
-    }
-  }
-
-  function startRoomAuto() {
-    if (prefersReducedMotion || roomCards.length < 2) return;
-    stopRoomAuto();
-    roomTimer = window.setInterval(() => layout3DRooms(activeRoom + 1, false), 4800);
-  }
-
-  function stopRoomAuto() {
-    if (roomTimer) {
-      window.clearInterval(roomTimer);
-      roomTimer = null;
-    }
-  }
-
-  if (roomCards.length > 0) {
-    layout3DRooms(0, true);
-    startRoomAuto();
-
-    roomPrevBtn?.addEventListener('click', () => {
-      layout3DRooms(activeRoom - 1, false);
-      startRoomAuto();
-    });
-
-    roomNextBtn?.addEventListener('click', () => {
-      layout3DRooms(activeRoom + 1, false);
-      startRoomAuto();
-    });
-
-    roomDots.forEach((dot, idx) => {
-      dot.addEventListener('click', () => {
-        layout3DRooms(idx, false);
-        startRoomAuto();
-      });
-    });
-
-    roomCards.forEach((card, idx) => {
-      card.addEventListener('click', () => {
-        if (idx !== activeRoom) {
-          layout3DRooms(idx, false);
-          startRoomAuto();
-        }
-      });
-    });
-
-    if (roomStage) {
-      let dragStartX = 0;
-      let isDragging = false;
-
-      roomStage.addEventListener('pointerdown', (e) => {
-        dragStartX = e.clientX;
-        isDragging = true;
-        stopRoomAuto();
-      });
-
-      window.addEventListener('pointerup', (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        const deltaX = e.clientX - dragStartX;
-        if (Math.abs(deltaX) > 40) {
-          layout3DRooms(deltaX < 0 ? activeRoom + 1 : activeRoom - 1, false);
-        }
-        startRoomAuto();
-      });
-
-      if (!prefersReducedMotion && hasGSAP) {
-        roomStage.addEventListener('pointermove', (e) => {
-          const activeCard = roomCards[activeRoom];
-          if (!activeCard) return;
-          const rect = roomStage.getBoundingClientRect();
-          const normX = (e.clientX - rect.left) / rect.width - 0.5;
-          const normY = (e.clientY - rect.top) / rect.height - 0.5;
-          window.gsap.to(activeCard, {
-            rotateY: normX * 10,
-            rotateX: normY * -8,
-            duration: 0.35,
-            ease: 'power2.out',
-            overwrite: 'auto'
-          });
-        });
-
-        roomStage.addEventListener('pointerleave', () => {
-          const activeCard = roomCards[activeRoom];
-          if (!activeCard) return;
-          window.gsap.to(activeCard, {
-            rotateY: 0,
-            rotateX: 0,
-            duration: 0.45,
-            ease: 'power3.out',
-            overwrite: 'auto'
-          });
-        });
-      }
-    }
-  }
-
-  // ------------------------------------------------------------------------
-  // 4. Split-Pane Services Explorer & Quick Space Chip Pre-fill
-  // ------------------------------------------------------------------------
-  const serviceTabs = Array.from(document.querySelectorAll('.service-tab'));
-  const servicePanels = Array.from(document.querySelectorAll('.service-panel'));
-
-  serviceTabs.forEach((tab) => {
-    tab.addEventListener('click', () => {
-      const targetId = tab.dataset.tab;
-      serviceTabs.forEach((t) => {
-        const isSelected = t === tab;
-        t.classList.toggle('is-active', isSelected);
-        t.setAttribute('aria-selected', String(isSelected));
-      });
-      servicePanels.forEach((panel) => {
-        const isMatch = panel.id === targetId;
-        panel.classList.toggle('is-active', isMatch);
-        panel.hidden = !isMatch;
-        if (isMatch && hasGSAP && !prefersReducedMotion) {
-          window.gsap.fromTo(
-            panel.querySelectorAll('.service-item'),
-            { opacity: 0, y: 16 },
-            { opacity: 1, y: 0, duration: 0.35, stagger: 0.06, ease: 'power3.out', overwrite: true }
-          );
-        }
-      });
-    });
+  menuToggle?.addEventListener('click', () => {
+    const open = menuToggle.getAttribute('aria-expanded') === 'true';
+    setDrawerOpen(!open);
   });
 
-  const subjectInput = document.getElementById('contactSubject');
-  const contactSection = document.getElementById('contact');
-
-  document.querySelectorAll('.category-cta').forEach((btn) => {
-    btn.addEventListener('click', () => {
-      const categoryName = btn.dataset.enquire;
-      if (subjectInput && categoryName) {
-        subjectInput.value = `Consultation for ${categoryName}`;
-      }
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: prefersReducedMotion ? 'auto' : 'smooth' });
-        window.setTimeout(() => {
-          document.getElementById('contactName')?.focus();
-        }, 450);
-      }
-    });
+  mobileDrawer?.querySelectorAll('a').forEach((a) => {
+    a.addEventListener('click', () => setDrawerOpen(false));
   });
 
   // ------------------------------------------------------------------------
-  // 5. Testimonials Spotlight Quote Switcher
+  // 2. Dynamic Portfolio & Client Reviews (from OmGharStore / Firebase)
   // ------------------------------------------------------------------------
-  const quoteSlides = Array.from(document.querySelectorAll('.quote-slide'));
-  const quotePrev = document.getElementById('quotePrev');
-  const quoteNext = document.getElementById('quoteNext');
-  let activeQuote = 0;
-
-  function showQuote(index) {
-    if (quoteSlides.length === 0) return;
-    activeQuote = ((index % quoteSlides.length) + quoteSlides.length) % quoteSlides.length;
-    quoteSlides.forEach((slide, i) => slide.classList.toggle('is-active', i === activeQuote));
-  }
-
-  quotePrev?.addEventListener('click', () => showQuote(activeQuote - 1));
-  quoteNext?.addEventListener('click', () => showQuote(activeQuote + 1));
-
-  // ------------------------------------------------------------------------
-  // 6. Accessible Lightbox with Prev/Next Navigation (Supports Dynamic Items)
-  // ------------------------------------------------------------------------
-  const lightbox = document.getElementById('lightbox');
-  const lightboxImg = document.getElementById('lightboxImg');
-  const lightboxTitle = document.getElementById('lightboxTitle');
-  const lightboxClose = document.getElementById('lightboxClose');
-  const lightboxPrev = document.getElementById('lightboxPrev');
-  const lightboxNext = document.getElementById('lightboxNext');
-  let lightboxTriggers = [];
-  let currentLightboxIdx = 0;
-  let lastFocusedEl = null;
-
-  function refreshLightboxTriggers() {
-    lightboxTriggers = Array.from(document.querySelectorAll('[data-lightbox]'));
-  }
-
-  function renderLightboxItem(index) {
-    if (lightboxTriggers.length === 0) return;
-    currentLightboxIdx = (index + lightboxTriggers.length) % lightboxTriggers.length;
-    const trigger = lightboxTriggers[currentLightboxIdx];
-    const img = trigger.querySelector('img');
-    const title = trigger.dataset.title || img?.alt || 'Project Preview';
-    if (img && lightboxImg && lightboxTitle) {
-      lightboxImg.src = img.src;
-      lightboxImg.alt = img.alt || title;
-      lightboxTitle.textContent = title;
-    }
-  }
-
-  function openLightbox(index) {
-    if (!lightbox) return;
-    lastFocusedEl = document.activeElement;
-    renderLightboxItem(index);
-    lightbox.classList.add('is-open');
-    lightbox.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-    lightboxClose?.focus();
-  }
-
-  function closeLightbox() {
-    if (!lightbox) return;
-    lightbox.classList.remove('is-open');
-    lightbox.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-    if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') {
-      lastFocusedEl.focus();
-    }
-  }
-
-  refreshLightboxTriggers();
-
-  document.addEventListener('click', (e) => {
-    const trigger = e.target.closest('[data-lightbox]');
-    if (!trigger) return;
-    refreshLightboxTriggers();
-    const idx = lightboxTriggers.indexOf(trigger);
-    if (idx !== -1) openLightbox(idx);
-  });
-
-  document.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const trigger = e.target.closest('[data-lightbox]');
-    if (!trigger) return;
-    e.preventDefault();
-    refreshLightboxTriggers();
-    const idx = lightboxTriggers.indexOf(trigger);
-    if (idx !== -1) openLightbox(idx);
-  });
-
-  if (lightbox) {
-    lightboxClose?.addEventListener('click', closeLightbox);
-    lightboxPrev?.addEventListener('click', () => renderLightboxItem(currentLightboxIdx - 1));
-    lightboxNext?.addEventListener('click', () => renderLightboxItem(currentLightboxIdx + 1));
-    lightbox.addEventListener('click', (e) => {
-      if (e.target === lightbox) closeLightbox();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (!lightbox.classList.contains('is-open')) return;
-      if (e.key === 'Escape') closeLightbox();
-      if (e.key === 'ArrowLeft') renderLightboxItem(currentLightboxIdx - 1);
-      if (e.key === 'ArrowRight') renderLightboxItem(currentLightboxIdx + 1);
-    });
-  }
-
-  // ------------------------------------------------------------------------
-  // 6B. Dynamic Portfolio & Customer Reviews (from OmGharStore IndexedDB)
-  // ------------------------------------------------------------------------
-  const portfolioColLeft = document.getElementById('portfolioColLeft');
-  const portfolioColRight = document.getElementById('portfolioColRight');
+  const projectsGrid = document.getElementById('projectsGrid');
   const portfolioFilterBtns = Array.from(document.querySelectorAll('[data-portfolio-filter]'));
   let cachedPortfolio = [];
 
@@ -412,51 +89,57 @@
       .replace(/"/g, '&quot;');
   }
 
-  function renderPortfolio(filterCategory) {
-    if (!portfolioColLeft || !portfolioColRight || !window.OmGharStore) return;
+  function animateDynamicCards(container, selector) {
+    if (!hasGSAP || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const cards = container.querySelectorAll(selector);
+    if (!cards.length) return;
+    window.gsap.fromTo(
+      cards,
+      { opacity: 0, y: 22, scale: 0.97 },
+      { opacity: 1, y: 0, scale: 1, duration: 0.55, stagger: 0.06, ease: 'power3.out', overwrite: true, clearProps: 'transform' }
+    );
+  }
+
+  function renderPortfolio(filterCategory, shouldAnimate) {
+    if (!projectsGrid || !window.OmGharStore) return;
     const items =
       filterCategory === 'All'
         ? cachedPortfolio
-        : cachedPortfolio.filter((item) => item.category === filterCategory);
+        : cachedPortfolio.filter((item) => {
+            if (item.category === filterCategory) return true;
+            const hay = `${item.title || ''} ${item.description || ''}`.toLowerCase();
+            return hay.includes(filterCategory.toLowerCase());
+          });
 
-    portfolioColLeft.innerHTML = '';
-    portfolioColRight.innerHTML = '';
-
-    items.forEach((item, idx) => {
+    projectsGrid.innerHTML = '';
+    items.forEach((item) => {
       const imgUrl = window.OmGharStore.resolveMediaUrl(item, 'imageBlob', 'imageSrc');
       const card = document.createElement('article');
       card.className = 'project-card';
       card.setAttribute('data-lightbox', '');
       card.setAttribute('data-title', item.title);
       card.setAttribute('tabindex', '0');
-      card.setAttribute('role', 'button');
-      card.setAttribute('aria-label', `View ${item.title}`);
       card.innerHTML = `
-        <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(item.title)}">
+        <img loading="lazy" src="${escapeHTML(imgUrl)}" alt="${escapeHTML(item.title)}">
         <div class="project-caption">
           <span class="project-badge">${escapeHTML(item.category || 'Interior')}</span>
           <h3>${escapeHTML(item.title)}</h3>
           <p>${escapeHTML(item.description)}</p>
         </div>
       `;
-      if (idx % 2 === 0) {
-        portfolioColLeft.appendChild(card);
-      } else {
-        portfolioColRight.appendChild(card);
-      }
+      projectsGrid.appendChild(card);
     });
 
-    refreshLightboxTriggers();
+    if (shouldAnimate) {
+      animateDynamicCards(projectsGrid, '.project-card');
+    }
   }
 
   portfolioFilterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const cat = btn.dataset.portfolioFilter || 'All';
-      portfolioFilterBtns.forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
-      renderPortfolio(cat);
+      portfolioFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderPortfolio(cat, true);
     });
   });
 
@@ -464,7 +147,7 @@
   const reviewFilterBtns = Array.from(document.querySelectorAll('[data-review-filter]'));
   let cachedReviews = [];
 
-  function renderReviews(filterType) {
+  function renderReviews(filterType, shouldAnimate) {
     if (!reviewsGrid || !window.OmGharStore) return;
     const items =
       filterType === 'all'
@@ -472,34 +155,19 @@
         : cachedReviews.filter((r) => r.type === filterType);
 
     reviewsGrid.innerHTML = '';
-
-    if (items.length === 0) {
-      reviewsGrid.innerHTML =
-        '<p class="body-text">No reviews in this category yet. Add one from the Admin Panel.</p>';
-      return;
-    }
-
     items.forEach((rev) => {
       const card = document.createElement('article');
       card.className = 'review-card';
 
       let mediaHTML = '';
       if (rev.type === 'video') {
-        const ytEmbed = window.OmGharStore.toYouTubeEmbed(rev.videoUrl);
-        if (ytEmbed) {
-          mediaHTML = `
-            <div class="review-video-frame">
-              <iframe src="${escapeHTML(ytEmbed)}" title="Video testimonial by ${escapeHTML(rev.name)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>
-            </div>
-          `;
+        const yt = window.OmGharStore.toYouTubeEmbed(rev.videoUrl);
+        if (yt) {
+          mediaHTML = `<div class="review-video-frame"><iframe loading="lazy" src="${escapeHTML(yt)}" title="Video review by ${escapeHTML(rev.name)}" allowfullscreen></iframe></div>`;
         } else {
-          const videoSrc = window.OmGharStore.resolveMediaUrl(rev, 'videoBlob', 'videoUrl');
-          if (videoSrc) {
-            mediaHTML = `
-              <div class="review-video-frame">
-                <video controls playsinline preload="metadata" src="${escapeHTML(videoSrc)}"></video>
-              </div>
-            `;
+          const src = window.OmGharStore.resolveMediaUrl(rev, 'videoBlob', 'videoUrl');
+          if (src) {
+            mediaHTML = `<div class="review-video-frame"><video controls playsinline preload="metadata" src="${escapeHTML(src)}"></video></div>`;
           }
         }
       }
@@ -513,7 +181,7 @@
         ${mediaHTML}
         <div class="review-body">
           <div class="review-top-row">
-            <div class="review-stars" aria-label="${ratingCount} out of 5 stars">${starsHTML}</div>
+            <div class="review-stars">${starsHTML}</div>
             <span class="review-type-pill">${rev.type === 'video' ? 'Video Story' : 'Written Review'}</span>
           </div>
           ${rev.quote ? `<p class="review-quote">"${escapeHTML(rev.quote)}"</p>` : ''}
@@ -525,16 +193,17 @@
       `;
       reviewsGrid.appendChild(card);
     });
+
+    if (shouldAnimate) {
+      animateDynamicCards(reviewsGrid, '.review-card');
+    }
   }
 
   reviewFilterBtns.forEach((btn) => {
     btn.addEventListener('click', () => {
       const filterType = btn.dataset.reviewFilter || 'all';
-      reviewFilterBtns.forEach((b) => {
-        b.classList.toggle('is-active', b === btn);
-        b.setAttribute('aria-pressed', String(b === btn));
-      });
-      renderReviews(filterType);
+      reviewFilterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+      renderReviews(filterType, true);
     });
   });
 
@@ -543,195 +212,332 @@
       ([portfolioItems, reviewItems]) => {
         cachedPortfolio = portfolioItems;
         cachedReviews = reviewItems;
-        renderPortfolio('All');
-        renderReviews('all');
+        renderPortfolio('All', false);
+        renderReviews('all', false);
+        if (hasGSAP) {
+          window.ScrollTrigger.refresh();
+        }
       }
     );
   }
 
   // ------------------------------------------------------------------------
-  // 7. GSAP ScrollTrigger Choreography
+  // 3. Lightbox Preview
   // ------------------------------------------------------------------------
-  const revealEls = Array.from(document.querySelectorAll('.reveal'));
+  const lightbox = document.getElementById('lightbox');
+  const lightboxImg = document.getElementById('lightboxImg');
+  const lightboxTitle = document.getElementById('lightboxTitle');
+  const lightboxClose = document.getElementById('lightboxClose');
+  const lightboxPrev = document.getElementById('lightboxPrev');
+  const lightboxNext = document.getElementById('lightboxNext');
+  let lightboxTriggers = [];
+  let currentIdx = 0;
 
-  if (hasGSAP && !prefersReducedMotion) {
-    const gsap = window.gsap;
-    const ScrollTrigger = window.ScrollTrigger;
+  function refreshTriggers() {
+    lightboxTriggers = Array.from(document.querySelectorAll('[data-lightbox]'));
+  }
 
-    gsap.to('.scroll-progress', {
-      scaleX: 1,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: document.documentElement,
-        start: 'top top',
-        end: 'bottom bottom',
-        scrub: true
+  function showLightbox(idx) {
+    if (lightboxTriggers.length === 0) return;
+    currentIdx = ((idx % lightboxTriggers.length) + lightboxTriggers.length) % lightboxTriggers.length;
+    const trigger = lightboxTriggers[currentIdx];
+    const img = trigger.querySelector('img');
+    const title = trigger.dataset.title || img?.alt || 'Preview';
+    if (img && lightboxImg && lightboxTitle) {
+      lightboxImg.src = img.src;
+      lightboxImg.alt = title;
+      lightboxTitle.textContent = title;
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const trigger = e.target.closest('[data-lightbox]');
+    if (!trigger) return;
+    refreshTriggers();
+    const idx = lightboxTriggers.indexOf(trigger);
+    if (idx !== -1 && lightbox) {
+      showLightbox(idx);
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+    }
+  });
+
+  function closeLightbox() {
+    lightbox?.classList.remove('is-open');
+    lightbox?.setAttribute('aria-hidden', 'true');
+  }
+
+  lightboxClose?.addEventListener('click', closeLightbox);
+  lightboxPrev?.addEventListener('click', () => showLightbox(currentIdx - 1));
+  lightboxNext?.addEventListener('click', () => showLightbox(currentIdx + 1));
+  lightbox?.addEventListener('click', (e) => {
+    if (e.target === lightbox) closeLightbox();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (!lightbox?.classList.contains('is-open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') showLightbox(currentIdx - 1);
+    if (e.key === 'ArrowRight') showLightbox(currentIdx + 1);
+  });
+
+  // ------------------------------------------------------------------------
+  // 4. GSAP 3 + ScrollTrigger MatchMedia Architecture
+  // ------------------------------------------------------------------------
+  function splitHeadingWords(el) {
+    if (!el || el.dataset.splitDone) return [];
+    el.dataset.splitDone = '1';
+    const words = [];
+
+    function walk(node) {
+      if (node.nodeType === Node.TEXT_NODE) {
+        const frag = document.createDocumentFragment();
+        const parts = node.textContent.split(/(\s+)/);
+        parts.forEach((part) => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) {
+            frag.appendChild(document.createTextNode(part));
+          } else {
+            const mask = document.createElement('span');
+            mask.className = 'split-word-mask';
+            const inner = document.createElement('span');
+            inner.className = 'split-word';
+            inner.textContent = part;
+            mask.appendChild(inner);
+            frag.appendChild(mask);
+            words.push(inner);
+          }
+        });
+        node.parentNode.replaceChild(frag, node);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.tagName !== 'BR') {
+        Array.from(node.childNodes).forEach(walk);
       }
-    });
+    }
 
-    gsap.from('.hero-top-band > *', {
-      y: 24,
-      opacity: 0,
-      duration: 0.7,
-      stagger: 0.1,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity'
-    });
+    Array.from(el.childNodes).forEach(walk);
+    return words;
+  }
 
-    gsap.from('.room3d-wrapper', {
-      y: 28,
-      scale: 0.95,
-      opacity: 0,
-      duration: 0.9,
-      delay: 0.15,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity'
-    });
-
-    // Subtle continuous ambient motion in Hero
-    gsap.to('.hero-ambient-bg', {
-      scale: 1.15,
-      duration: 8,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut'
-    });
-
-    // Hero scroll-driven parallax depth
-    gsap.to('.hero-top-band', {
-      y: -32,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '#myCarousel',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.5
-      }
-    });
-
-    gsap.to('.room3d-wrapper', {
-      y: -18,
-      scale: 0.97,
-      ease: 'none',
-      scrollTrigger: {
-        trigger: '#myCarousel',
-        start: 'top top',
-        end: 'bottom top',
-        scrub: 0.5
-      }
-    });
-
-    document.querySelectorAll('.metric-number').forEach((numEl) => {
-      const target = Number(numEl.dataset.target || 0);
-      const suffix = numEl.dataset.suffix || '';
-      const counter = { val: 0 };
-      gsap.to(counter, {
+  function initCounters(gsap) {
+    document.querySelectorAll('.hero-stat strong, .about-metric strong, .dark-metric-box strong').forEach((el) => {
+      const raw = el.textContent.trim();
+      const match = raw.match(/^(\d+(?:\.\d+)?)(.*)$/);
+      if (!match) return;
+      const target = parseFloat(match[1]);
+      const suffix = match[2] || '';
+      const isDecimal = match[1].includes('.');
+      const state = { val: 0 };
+      gsap.to(state, {
         val: target,
-        duration: 1.3,
+        duration: 1.4,
         ease: 'power2.out',
         scrollTrigger: {
-          trigger: numEl,
-          start: 'top 90%',
+          trigger: el,
+          start: 'top 92%',
           once: true
         },
         onUpdate: () => {
-          numEl.textContent = `${Math.round(counter.val)}${suffix}`;
+          el.textContent = `${isDecimal ? state.val.toFixed(1) : Math.round(state.val)}${suffix}`;
         }
       });
     });
+  }
 
-    // 3D perspective batched scroll reveal
-    gsap.set(revealEls, { opacity: 0, y: 32, scale: 0.97, transformPerspective: 1000, rotateX: 5 });
-    ScrollTrigger.batch(revealEls, {
-      interval: 0.08,
-      batchMax: 6,
-      start: 'top 90%',
-      once: true,
-      onEnter: (batch) => {
-        gsap.to(batch, {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          rotateX: 0,
-          duration: 0.72,
-          stagger: 0.08,
-          ease: 'power3.out',
-          overwrite: true,
-          clearProps: 'transform'
-        });
-      }
-    });
+  if (hasGSAP) {
+    const gsap = window.gsap;
+    const ScrollTrigger = window.ScrollTrigger;
+    const mm = gsap.matchMedia();
 
-    // Staggered Magazine column scroll parallax
-    const magazineOffsetCol = document.querySelector('.magazine-col-offset');
-    if (magazineOffsetCol) {
-      gsap.fromTo(
-        magazineOffsetCol,
-        { y: 28 },
-        {
-          y: -24,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: '#Projects',
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.6
-          }
-        }
-      );
-    }
-
-    const processRailFill = document.querySelector('.process-rail-fill');
-    const processMatrix = document.querySelector('.process-matrix');
-    if (processRailFill && processMatrix) {
-      gsap.to(processRailFill, {
+    // ---- DESKTOP (>= 1024px): Full Cinematic Choreography ----
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+      // Scroll Progress Bar
+      gsap.to('.scroll-progress', {
         scaleX: 1,
         ease: 'none',
         scrollTrigger: {
-          trigger: processMatrix,
-          start: 'top 78%',
-          end: 'bottom 62%',
-          scrub: 0.4
+          trigger: document.documentElement,
+          start: 'top top',
+          end: 'bottom bottom',
+          scrub: true
         }
       });
 
-      document.querySelectorAll('.process-step').forEach((step) => {
-        ScrollTrigger.create({
-          trigger: step,
-          start: 'top 72%',
-          end: 'bottom 35%',
-          toggleClass: 'is-active'
-        });
+      // Hero Entrance Timeline
+      const heroTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      heroTl
+        .from('.hero-content .eyebrow-line', { y: 18, opacity: 0, duration: 0.55, clearProps: 'transform,opacity' })
+        .from('.hero-content .h1', { y: 34, opacity: 0, duration: 0.78, clearProps: 'transform,opacity' }, '-=0.35')
+        .from('.hero-content .hero-sub', { y: 20, opacity: 0, duration: 0.6, clearProps: 'transform,opacity' }, '-=0.42')
+        .from('.hero-pillar', { y: 18, scale: 0.9, opacity: 0, duration: 0.5, stagger: 0.07, clearProps: 'transform,opacity' }, '-=0.36')
+        .from('.hero-ctas > *', { y: 16, opacity: 0, duration: 0.5, stagger: 0.1, clearProps: 'transform,opacity' }, '-=0.3')
+        .from('.hero-deliver-badge', { x: 26, opacity: 0, duration: 0.65, clearProps: 'transform,opacity' }, '-=0.3');
+
+      // Gentle continuous float on Hero badge
+      gsap.to('.hero-deliver-badge', {
+        y: -5,
+        duration: 2.6,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
       });
-    }
-  } else if (!prefersReducedMotion && revealEls.length > 0) {
-    const revealObserver = new IntersectionObserver(
-      (entries, observer) => {
-        entries.forEach((entry) => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('is-visible');
-            observer.unobserve(entry.target);
+
+      // Hero Scroll-Scrubbed Parallax
+      gsap.to('.hero-bg video', {
+        yPercent: 12,
+        scale: 1.07,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#home',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+
+      gsap.to('.hero-content', {
+        y: -38,
+        opacity: 0.35,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: '#home',
+          start: 'top top',
+          end: 'bottom top',
+          scrub: true
+        }
+      });
+
+      // Word-by-word masked reveal on section headings
+      document.querySelectorAll('.section-head-center .h2, .transparency-head .h2, .why-content .h2').forEach((heading) => {
+        const words = splitHeadingWords(heading);
+        if (!words.length) return;
+        gsap.from(words, {
+          yPercent: 110,
+          opacity: 0,
+          duration: 0.65,
+          stagger: 0.05,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: heading,
+            start: 'top 88%',
+            toggleActions: 'play none none reverse'
           }
         });
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-    revealEls.forEach((el) => revealObserver.observe(el));
-  } else {
-    revealEls.forEach((el) => el.classList.add('is-visible'));
+      });
+
+      // Architectural line-drawing reveals
+      document.querySelectorAll('.why-heading-rule, .transparency-flourish').forEach((line) => {
+        gsap.from(line, {
+          scaleX: 0,
+          duration: 0.85,
+          ease: 'power3.inOut',
+          scrollTrigger: {
+            trigger: line,
+            start: 'top 90%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+      });
+
+      // Dedicated image zoom + subtle parallax (never conflicts with .reveal wrapper)
+      document.querySelectorAll('.about-photo-frame img, .why-bg-photo img, .transparency-photo img, .bm-img img').forEach((img) => {
+        gsap.fromTo(
+          img,
+          { scale: 1.1, yPercent: -3 },
+          {
+            scale: 1,
+            yPercent: 3,
+            ease: 'none',
+            scrollTrigger: {
+              trigger: img.parentElement,
+              start: 'top bottom',
+              end: 'bottom top',
+              scrub: 0.5
+            }
+          }
+        );
+      });
+
+      // Staggered card & section entrances (bidirectional: play down, reverse up)
+      const groups = [
+        '.why-card',
+        '.dark-metric-box',
+        '.service-card',
+        '.bm-card'
+      ];
+      groups.forEach((selector) => {
+        const nodes = gsap.utils.toArray(selector);
+        if (!nodes.length) return;
+        gsap.from(nodes, {
+          y: 28,
+          opacity: 0,
+          scale: 0.97,
+          duration: 0.62,
+          stagger: 0.07,
+          ease: 'power3.out',
+          clearProps: 'transform,opacity',
+          scrollTrigger: {
+            trigger: nodes[0].parentElement,
+            start: 'top 86%',
+            toggleActions: 'play none none reverse'
+          }
+        });
+      });
+
+      // Sequential 6-step Process Timeline pop-in
+      gsap.from('.process-circle-step', {
+        y: 24,
+        scale: 0.88,
+        opacity: 0,
+        duration: 0.55,
+        stagger: 0.09,
+        ease: 'back.out(1.3)',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: '.process-timeline-wrap',
+          start: 'top 84%',
+          toggleActions: 'play none none reverse'
+        }
+      });
+
+      // Stats counters
+      initCounters(gsap);
+    });
+
+    // ---- TABLET / MOBILE (<= 1023px): Lightweight, Fast, No Heavy Scrub/Pin ----
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+      gsap.from('.hero-content > *', {
+        y: 18,
+        opacity: 0,
+        duration: 0.5,
+        stagger: 0.06,
+        ease: 'power2.out',
+        clearProps: 'transform,opacity'
+      });
+
+      ScrollTrigger.batch('.why-card, .service-card, .bm-card, .process-circle-step, .review-card', {
+        interval: 0.1,
+        batchMax: 4,
+        start: 'top 90%',
+        once: true,
+        onEnter: (batch) => {
+          gsap.fromTo(
+            batch,
+            { y: 18, opacity: 0 },
+            { y: 0, opacity: 1, duration: 0.45, stagger: 0.05, ease: 'power2.out', clearProps: 'transform,opacity' }
+          );
+        }
+      });
+
+      initCounters(gsap);
+    });
   }
 
   // ------------------------------------------------------------------------
-  // 8. Contact Form Validation & Inline Submission States
+  // 5. Contact Form Validation
   // ------------------------------------------------------------------------
   const contactForm = document.getElementById('main-contact-form');
   const formStatus = document.getElementById('formStatus');
-
-  function setFieldError(input, message) {
-    const errorEl = document.getElementById(`${input.id}Error`);
-    input.setAttribute('aria-invalid', message ? 'true' : 'false');
-    if (errorEl) errorEl.textContent = message || '';
-  }
 
   if (contactForm && formStatus) {
     contactForm.addEventListener('submit', (e) => {
@@ -740,69 +546,48 @@
       formStatus.textContent = '';
 
       const nameEl = document.getElementById('contactName');
-      const emailEl = document.getElementById('contactEmail');
       const phoneEl = document.getElementById('contactPhone');
       const subjectEl = document.getElementById('contactSubject');
-      const messageEl = document.getElementById('message');
+      const msgEl = document.getElementById('message');
 
-      let isValid = true;
-
+      let valid = true;
       if (!nameEl.value.trim()) {
-        setFieldError(nameEl, 'Please enter your name.');
-        isValid = false;
+        document.getElementById('contactNameError').textContent = 'Please enter your name.';
+        valid = false;
       } else {
-        setFieldError(nameEl, '');
+        document.getElementById('contactNameError').textContent = '';
       }
 
-      const emailVal = emailEl.value.trim();
-      if (emailVal && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(emailVal)) {
-        setFieldError(emailEl, 'Please enter a valid email address.');
-        isValid = false;
+      if (phoneEl.value.replace(/\D/g, '').length < 10) {
+        document.getElementById('contactPhoneError').textContent = 'Please enter a valid 10-digit phone number.';
+        valid = false;
       } else {
-        setFieldError(emailEl, '');
-      }
-
-      const phoneDigits = phoneEl.value.replace(/\D/g, '');
-      if (phoneDigits.length < 10) {
-        setFieldError(phoneEl, 'Please enter a 10-digit phone number.');
-        isValid = false;
-      } else {
-        setFieldError(phoneEl, '');
+        document.getElementById('contactPhoneError').textContent = '';
       }
 
       if (!subjectEl.value.trim()) {
-        setFieldError(subjectEl, 'Please enter a subject or property type.');
-        isValid = false;
+        document.getElementById('contactSubjectError').textContent = 'Please enter your requirement.';
+        valid = false;
       } else {
-        setFieldError(subjectEl, '');
+        document.getElementById('contactSubjectError').textContent = '';
       }
 
-      if (!messageEl.value.trim() || messageEl.value.trim().length < 10) {
-        setFieldError(messageEl, 'Please share a brief note about your space.');
-        isValid = false;
+      if (!msgEl.value.trim()) {
+        document.getElementById('messageError').textContent = 'Please enter project details.';
+        valid = false;
       } else {
-        setFieldError(messageEl, '');
+        document.getElementById('messageError').textContent = '';
       }
 
-      if (!isValid) {
+      if (!valid) {
         formStatus.className = 'form-status is-error';
-        formStatus.textContent = 'Please review the highlighted fields above.';
+        formStatus.textContent = 'Please fill in all required fields.';
         return;
       }
 
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      const btnLabel = submitBtn?.querySelector('.btn-label');
-      if (submitBtn) submitBtn.disabled = true;
-      if (btnLabel) btnLabel.textContent = 'Sending...';
-
-      window.setTimeout(() => {
-        if (submitBtn) submitBtn.disabled = false;
-        if (btnLabel) btnLabel.textContent = 'Book Consultation';
-        formStatus.className = 'form-status is-success';
-        formStatus.textContent =
-          'Your consultation request has been recorded. Our Kolkata studio team will call you within one business day.';
-        contactForm.reset();
-      }, 450);
+      formStatus.className = 'form-status is-success';
+      formStatus.textContent = 'Thank you. Our studio team will contact you within one business day.';
+      contactForm.reset();
     });
   }
 })();
