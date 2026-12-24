@@ -1174,26 +1174,55 @@ button {
   color: var(--ink-body);
 }
 
+.property-cards-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
 .commercial-box {
   position: relative;
-  padding: 26px 28px;
+  padding: 24px 22px 22px;
   border-radius: var(--radius-md);
-  border: 1px solid var(--border-cream);
+  border: 1px solid rgba(223, 192, 124, 0.5);
   background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.98) 0%, rgba(255, 255, 255, 0.9) 60%, rgba(244, 237, 224, 0.72) 100%),
-    linear-gradient(to right, rgba(19, 52, 37, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(19, 52, 37, 0.06) 1px, transparent 1px);
+    linear-gradient(160deg, rgba(255, 255, 255, 0.98) 0%, rgba(250, 245, 234, 0.92) 100%),
+    linear-gradient(to right, rgba(19, 52, 37, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(19, 52, 37, 0.05) 1px, transparent 1px);
   background-size: 100% 100%, 24px 24px, 24px 24px;
   box-shadow: var(--shadow-card);
   overflow: hidden;
+  transition: transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+}
+
+.commercial-box::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+}
+
+.property-card--residential::before {
+  background: linear-gradient(90deg, var(--green-deep), var(--green-mid), var(--gold-bright));
+}
+
+.property-card--commercial::before {
+  background: linear-gradient(90deg, #b8872f, var(--gold-bright), #0f4c45);
+}
+
+.commercial-box:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 18px 34px -18px rgba(19, 52, 37, 0.3);
 }
 
 .commercial-box h3 {
-  margin: 0 0 10px;
+  margin: 0 0 14px;
   font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.35rem;
-  color: var(--green-primary);
-  letter-spacing: 0.06em;
+  font-size: 1.12rem;
+  color: var(--green-deep);
+  letter-spacing: 0.05em;
 }
 
 .commercial-box p {
@@ -1202,6 +1231,37 @@ button {
   line-height: 1.6;
   color: var(--ink-body);
   max-width: 44ch;
+}
+
+.property-bullet-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.property-bullet-list li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13.8px;
+  font-weight: 500;
+  color: #26362e;
+  line-height: 1.35;
+}
+
+.property-star {
+  color: #c28e2c;
+  font-size: 12px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .property-cards-grid {
+    grid-template-columns: 1fr;
+  }
 }
 
 .transparency-footer-bar {
