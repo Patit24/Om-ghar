@@ -394,17 +394,23 @@
         }
       });
 
-      gsap.to('.hero-content', {
-        y: -38,
-        opacity: 0.35,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: '#home',
-          start: 'top top',
-          end: 'bottom top',
-          scrub: true
+      gsap.fromTo(
+        '.hero-content',
+        { y: 0, opacity: 1 },
+        {
+          y: -18,
+          opacity: 1,
+          ease: 'none',
+          immediateRender: false,
+          scrollTrigger: {
+            trigger: '#home',
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+            onLeaveBack: () => gsap.set('.hero-content', { clearProps: 'transform,opacity' })
+          }
         }
-      });
+      );
 
       // Word-by-word masked reveal on section headings
       document.querySelectorAll('.section-head-center .h2, .transparency-head .h2, .why-content .h2').forEach((heading) => {
