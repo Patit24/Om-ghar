@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Founder portrait placeholder">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#28875b"/>
+      <stop offset="100%" stop-color="#134d33"/>
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#f5e3ad"/>
+      <stop offset="100%" stop-color="#c99d43"/>
+    </linearGradient>
+  </defs>
+  <rect width="240" height="240" fill="url(#bg)"/>
+  <circle cx="120" cy="120" r="108" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.55"/>
+  <!-- Minimalist silhouette -->
+  <circle cx="120" cy="92" r="34" fill="url(#gold)" opacity="0.9"/>
+  <path d="M52 212 C54 166 84 142 120 142 C156 142 186 166 188 212 Z" fill="url(#gold)" opacity="0.88"/>
+  <!-- Subtle label pill -->
+  <rect x="64" y="182" width="112" height="24" rx="12" fill="#0d3a24" opacity="0.9" stroke="#e4c980" stroke-width="1"/>
+  <text x="120" y="198" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#f5e3ad">FOUNDER PHOTO</text>
+</svg>
