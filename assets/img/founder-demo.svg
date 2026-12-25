@@ -1,20 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="240" height="240" role="img" aria-label="Founder portrait placeholder">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 310" width="260" height="310" role="img" aria-label="Founder portrait placeholder">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
-      <stop offset="0%" stop-color="#193A29"/>
-      <stop offset="100%" stop-color="#0A1F16"/>
+    <radialGradient id="bg" cx="50%" cy="32%" r="72%">
+      <stop offset="0%" stop-color="#224e38"/>
+      <stop offset="100%" stop-color="#0d261a"/>
     </radialGradient>
     <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#f5e3ad"/>
-      <stop offset="100%" stop-color="#c99d43"/>
+      <stop offset="0%" stop-color="#f7e7b6"/>
+      <stop offset="55%" stop-color="#dfc07c"/>
+      <stop offset="100%" stop-color="#b88d36"/>
     </linearGradient>
   </defs>
-  <rect width="240" height="240" fill="url(#bg)"/>
-  <circle cx="120" cy="120" r="108" fill="none" stroke="url(#gold)" stroke-width="1.5" stroke-dasharray="4 5" opacity="0.55"/>
-  <!-- Minimalist silhouette -->
-  <circle cx="120" cy="92" r="34" fill="url(#gold)" opacity="0.9"/>
-  <path d="M52 212 C54 166 84 142 120 142 C156 142 186 166 188 212 Z" fill="url(#gold)" opacity="0.88"/>
-  <!-- Subtle label pill -->
-  <rect x="64" y="182" width="112" height="24" rx="12" fill="#0d3a24" opacity="0.9" stroke="#e4c980" stroke-width="1"/>
-  <text x="120" y="198" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.2" fill="#f5e3ad">FOUNDER PHOTO</text>
+  <rect width="260" height="310" fill="url(#bg)"/>
+  <!-- Subtle architectural arch line -->
+  <path d="M24,292 L24,130 A106,106 0 0,1 236,130 L236,292" fill="none" stroke="url(#gold)" stroke-width="1" opacity="0.35"/>
+  <!-- Minimalist portrait silhouette -->
+  <circle cx="130" cy="112" r="38" fill="url(#gold)" opacity="0.9"/>
+  <path d="M52,256 C56,198 88,170 130,170 C172,170 204,198 208,256 Z" fill="url(#gold)" opacity="0.86"/>
+  <!-- Refined bottom nameplate -->
+  <rect x="48" y="256" width="164" height="30" rx="15" fill="#0A1F16" opacity="0.92" stroke="#dfc07c" stroke-width="1.2"/>
+  <text x="130" y="275" text-anchor="middle" font-family="DM Sans, Arial, sans-serif" font-size="10.5" font-weight="700" letter-spacing="1.6" fill="#f3e0ad">PORTRAIT COMING SOON</text>
 </svg>
